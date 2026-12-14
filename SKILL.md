@@ -1,73 +1,132 @@
 ---
-name: bsuir-docs
-description: Creates ODT documents formatted per BSUIR standard STP 01-2024 (ГОСТ 2.105) - отчеты по лабораторным работам, пояснительные записки к курсовым и дипломным проектам, рефераты. Native ODF builder, no Word. Use when the user asks to write/format a lab report, пояснительная записка, курсовой/дипломный проект, отчет, or an .odt "по стандарту/по СТП/по ГОСТ".
+name: stp-bguir
+description: Оформление и проверка учебных работ БГУИР по СТП 01-2024: поля, шрифты, заголовки, таблицы, рисунки, формулы, ссылки, список источников, приложения. Поддерживает .docx и .odt. Use when formatting or checking any BSUIR academic work (курсовая, диплом, реферат, отчёт) against СТП 01-2024.
 ---
 
-# BSUIR ODT documents (СТП 01–2024)
+# СТП БГУИР 01-2024 (DOCX + ODT)
 
-Script `S=.opencode/skills/bsuir-docs/scripts/bsuir_odt.py` (odfpy; LibreOffice for contents/PDF, poppler for preview).
-If the skill is installed globally, use `S=$HOME/.config/opencode/skills/bsuir-docs/scripts/bsuir_odt.py`.
-Always use absolute .odt paths. The file must be closed in LibreOffice while editing.
+Навык только про соответствие СТП 01-2024. Подходит для любой темы и любого типа работы БГУИР. Для структуры/объёма курсовой используй отдельный навык цикла, этот — для оформления и проверки.
 
-Scope: this skill only builds the ODT document from material the user provides (text, code files, images). Producing that material (running programs, taking screenshots) is outside the skill.
+## Что делает
 
-## Rules
-- Unknown data (ФИО, группа, преподаватель, дисциплина, кафедра, тема) → do NOT search the web or other documents. Put a placeholder `[[ФИО студента]]`, `[[Преподаватель]]`, `[[Дисциплина]]`… `fix` lists all `[[…]]`; name them in the final answer.
-- Code listings from files: `@code path` in the markup instead of pasting code into markdown by hand.
-- Write chunk/config files with the Write tool (not via shell strings), keep them in a temp folder outside the result folder, delete at the end.
-- If the target .odt is open (script prints `is locked`), build in the temp folder and copy over it; if the copy fails, save as `<name>_v2.odt` and tell the user.
+- Проверяет `.docx` и `.odt` на типовые нарушения СТП (тире, кавычки, двойные пробелы, служебные маркеры, пустые/TODO, базовые признаки оформления).
+- Нормализует типографику в `.docx` и `.odt` (осторожно, с копией/`--dry-run`).
+- Даёт чек-лист ручной проверки того, что нельзя надёжно определить из XML (точные поля/шрифты в сложных шаблонах, визуальные переносы, итоговая пагинация Word/LO).
 
-## Workflow
-1. Write `cfg.json` (below) and chunks `ch1.md`, `ch2.md`… in markup (below), one section per chunk.
-2. `python3 $S build cfg.json OUT.odt ch1.md ch2.md …` — builds from scratch: styles, margins 30/15/20/20 mm, TNR 14, line spacing 1.0, title page, contents (course/diploma), page numbers, all chunks, then `fix`. Output: page count, lint (missing references to figures/tables/appendices/sources, citation order, trailing dots, `[[placeholders]]`) and `layout:` lines (near-empty pages, figure split from caption; oversized images are scaled automatically).
-3. Resolve every lint/layout line by editing chunks with StrReplace, then rerun `build`. Stop when only the placeholder line (if any) remains.
-4. Optional, once at the end: `python3 $S preview OUT.odt DIR` → `sheet_NN.png` contact sheets (4×3 pages). Only if something looks wrong: `preview OUT.odt DIR 5,7` for those pages at full size.
-5. Delete temp files.
+## Скрипты (Python 3, stdlib)
 
-Later edits to an existing document without sources: edit the .odt in LibreOffice, then `python3 $S fix OUT.odt`. `build` overwrites manual edits.
+Папка: `scripts/`
 
-## Token economy
-- Never read `bsuir_odt.py`; this file documents everything needed.
-- Do not rewrite whole chunk files; StrReplace the fragment.
-- Do not re-read files you wrote or that did not change; do not preview after text-only edits — trust `build` output.
-- Large sources (notebooks, logs): extract only the needed text/figures with a short script, never Read whole files with outputs.
-
-## cfg.json
-```json
-{"type":"lab|course|diploma","faculty":"Факультет компьютерных систем и сетей",
- "department":"Кафедра информатики","discipline":"...","topic":"...","number":"3",
- "student":"И. И. Иванов","group":"351001","teacher":"П. П. Петров","year":2026,
- "code":"БГУИР КП 1-40 01 01 012 ПЗ","work_type":"project|work"}
-```
-Optional: `work_type` (`project` → «к курсовому/дипломному проекту», `work` → «к курсовой/дипломной работе»; inferred from `КР`/`ДР` in `code`), `signers` [[label,name],...] (diploma: Студент, Руководитель, Консультанты:, Нормоконтролер, Рецензент; course uses the name only), `head`+`dept_short` (diploma "К защите допустить"), `abstract` (lines by \n; RU: РЕФЕРАТ page), `abstract_header`, `assignment_pages` (placeholder pages for бланк задания), `toc` (default true for course/diploma, false for lab), `section_new_page` (default true: every level-1 heading starts a new page), `title_block` (lab and diploma override, `**bold**`, \n; add `Вариант N` here for labs), `header`, `city`, `sign_tab_cm`.
-Default `title_block` — lab: `**ОТЧЕТ** / по лабораторной работе № {number} / по дисциплине «{discipline}» / на тему / «{topic}»`; diploma: `**ПОЯСНИТЕЛЬНАЯ ЗАПИСКА** / {WORK} / на тему / **ТЕМА**` (` / ` = line break `\n`). Signers default: lab `Выполнил: студент гр. {group}` / `Проверил:`.
-Course title page is generated by the script: department, discipline, «ПОЯСНИТЕЛЬНАЯ ЗАПИСКА / к курсовому проекту (или работе) / на тему:», student and teacher at the right, «Минск» and the year at the bottom. Title, abstract and assignment pages are counted but not numbered. Names are written as on the title sheet («Фамилия И.О.»). Lab and diploma names are full, not abbreviated.
-
-## Markup (one line = one paragraph)
-| Line | Result |
+| Скрипт | Назначение |
 |---|---|
-| `# 1 Название` / `## 1.1 ...` / `### 1.1.1 ...` | section (auto CAPS, new page) / subsection / пункт; number is kept as typed and checked by lint; in appendices `## А.1 ...` stays as typed |
-| `#! Введение` | centered unnumbered heading in contents: Введение, Заключение, Список использованных источников. `# Введение`, `# Заключение`, `# Список использованных источников` are detected automatically |
-| `#= Текст` | centered heading not in contents |
-| `#@ А \| обязательное \| Заголовок` | ПРИЛОЖЕНИЕ А (обязательное / рекомендуемое / справочное), new page |
-| `- пункт;` or `1 Текст.` / `а) ` / `  - ` or `  а) ` / `  1)` | list item / nested level (hanging indent; `1)` is normalized to `1 `, `а)` kept) |
-| `$$ P=U^2/R, $$ (2.1)` or `` `P=U^2/R` `` | centered formula (UnicodeMath: `x_1`, `a/b`, `√(x)`, `∑_(i=1)^n`; no spaces inside products like `k(k-1)`), number at right. Formulas are native ODF text with sub/superscripts, not Math objects |
-| `где P – мощность, Вт;` + `  U – напряжение, В.` | explanation after formula |
-| `![](img.png){w=15}` then `Рисунок 2.1 – Название` | centered figure if the file exists (no `{w=}` → true size, e.g. flowcharts), otherwise a dummy PNG (width cm ≤ 16.5), caption |
-| `Таблица 2.1 – Название` then `\| a \| b \|` rows | caption + table (1st row = head; empty cell → «–»). A table split across pages is not captioned automatically; keep tables short or split them by hand |
-| ```` ``` ```` block | code listing (Courier New 12, no hyphenation) |
-| `@code path` | listing with the contents of a text file |
-| `\newpage` | page break |
-Code listings get an empty paragraph before and after when they border ordinary text.
-Inline: `**bold**`, `*italic*`, `U_{вх}`, `10^{3}`, placeholder `[[...]]`. Text: `[1]` citations, «ёлочки», « – » en dash.
+| `stp_check.py` | Проверка `.docx`/`.odt` |
+| `stp_fix_typography.py` | Нормализация типографики в `.docx`/`.odt` |
 
-## Structure
-- **lab**: title (with `Вариант N` if given) → `# 1 Цель работы` → sections per методичка/user → `# N Выводы` → sources (if cited). Each level-1 section on a new page, no contents.
-- **course**: title → (РЕФЕРАТ) → (задание) → СОДЕРЖАНИЕ → Введение → numbered sections → Заключение → Список использованных источников → Приложения → (ведомость).
-- **diploma**: title (`head`, all signers) → РЕФЕРАТ (850–1200 chars, 1 page; header line `ТЕМА : дипломный проект / И. О. Фамилия. – Минск : БГУИР, 2026. – п.з. – 79 с., чертежей (плакатов) – 6 л. формата А1.`) → задание (`assignment_pages: 2`) → СОДЕРЖАНИЕ → перечень обозначений (if any) → Введение (≤2 pages: goal, tasks, section summary) → main sections → ТЭО (≤18 %) → охрана труда/энергосбережение (5–7 %) → Заключение (≤2 pages, «разработана», «исследованы»...) → sources → приложения → перечень элементов → ведомость. Target 60–80 pages.
+Требования: Python 3.10+ (только стандартная библиотека). Для обновления полей/оглавления и точного числа страниц нужны Word (DOCX) или LibreOffice (ODT).
 
-Writing rules (numbers, formulas, tables, figures, bibliography, appendices): read [reference.md](reference.md) before writing content.
-Flowcharts (схема алгоритма / блок-схема, ГОСТ 19.701–90): only when the document needs one, read [flowcharts.md](flowcharts.md).
+## Быстрый старт
 
-## Requirements
-`pip install odfpy pillow` (or `uv run --with odfpy --with pillow python3 …`), LibreOffice (`soffice`), poppler-utils (`pdftoppm`, `pdftotext`, `pdfinfo`, `pdfimages`). The `fix` step updates the contents and exports PDF through LibreOffice UNO; if UNO is unavailable, the .odt is still valid and the contents can be updated in LibreOffice with Ctrl+A, F9.
+Проверка:
+
+```bash
+python scripts/stp_check.py "путь/к/работе.docx"
+python scripts/stp_check.py "путь/к/работе.odt"
+```
+
+Нормализация (сначала dry-run):
+
+```bash
+python scripts/stp_fix_typography.py "вход.docx" --dry-run
+python scripts/stp_fix_typography.py "вход.docx" "выход.docx"
+
+python scripts/stp_fix_typography.py "вход.odt" --dry-run
+python scripts/stp_fix_typography.py "вход.odt" "выход.odt"
+```
+
+По умолчанию фиксируются безопасные вещи: `—` -> `–`, двойные пробелы -> один (в текстовых узлах), прямые кавычки `"..."` -> `«...»` (простая эвристика), удаление маркеров `^{}`/`_{}` не выполняется автоматически — только отчёт.
+
+## Приоритет требований
+
+1. Задание/методичка кафедры.
+2. СТП 01-2024.
+3. Этот навык.
+
+Если методичка конфликтует со СТП, фиксируй конфликт и уточняй у руководителя.
+
+## Нормы СТП (кратко)
+
+### Страница и текст
+- А4, печать с одной стороны.
+- Поля: левое 30 мм, правое 15 мм, верхнее 20 мм, нижнее 20 мм.
+- Шрифт: Times New Roman 14 пт (в таблицах допускается 12 пт по ситуации/шаблону).
+- Межстрочный интервал: 18 пт (в Word — «Точно 18 пт»; в стиле/шаблоне может называться «1,0» по СТП, но фактический размер 18 пт).
+- Абзацный отступ: 1,25 см.
+- Выравнивание: по ширине.
+- Нумерация страниц: арабскими цифрами, правый нижний угол. Титул/реферат/задание входят в нумерацию, но номер на них не ставят.
+
+### Заголовки
+- Разделы: 1, 2, 3 (без точки), ПРОПИСНЫЕ, полужирные, с абзацного отступа.
+- Подразделы: 1.1, 1.2, строчные с первой прописной, полужирные, с абзацного отступа.
+- Пункты: 1.1.1.
+- Ненумерованные структурные заголовки (СОДЕРЖАНИЕ, РЕФЕРАТ, ВВЕДЕНИЕ, ЗАКЛЮЧЕНИЕ, СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ, ПРИЛОЖЕНИЕ) — по центру, без точки.
+- После заголовка — пустая строка. Переносы слов в заголовках не допускаются.
+
+### Рисунки
+- Подпись под рисунком по центру: `Рисунок 2.1 – Название` (без точки в конце).
+- Ссылка в тексте до рисунка.
+- Нумерация сквозная или в пределах раздела (единообразно).
+
+### Таблицы
+- Название над таблицей слева: `Таблица 2.1 – Название`.
+- Ссылка в тексте до таблицы.
+- Заголовки граф — с прописной буквы; в конце точку не ставят.
+- Нет пустых ячеек: ставят `–`.
+- Продолжение: `Продолжение таблицы 2.1`.
+
+### Формулы
+- Отдельная строка, по центру; номер справа в круглых скобках: `(2.1)`.
+- До/после формулы — пустая строка.
+- Пояснение начинается со слова `где` без абзацного отступа; символы поясняются в порядке появления.
+- Латинские обозначения — курсивом (по шаблону/редактору формул).
+
+### Ссылки и источники
+- Список по ГОСТ 7.1–2003 (или требованию кафедры), перед приложениями.
+- Ссылки в тексте — квадратные скобки `[n]`.
+- Заимствованные данные, цитаты, формулы, цифры из источника — `[n]` (для прямой цитаты — `[n, с. 12]`).
+- Простое упоминание источника — фамилия автора в тексте.
+- Wikipedia и аналогичные непроверяемые вики-источники не использовать.
+
+### Приложения
+- Начинаются с новой страницы.
+- Обозначение: `ПРИЛОЖЕНИЕ А` (буквы по СТП, без Ё, З, Й, О, Ч, Ь, Ы, Ъ).
+- Каждое приложение в содержании и со ссылкой в тексте.
+
+## Что скрипт проверяет автоматически
+
+- наличие файла и формат (`.docx`/`.odt`);
+- длинное тире `—` (должно быть `–` в тексте/подписях по принятому правилу проекта);
+- двойные пробелы;
+- прямые кавычки `"`;
+- маркеры `^{`, `_{`, `TODO`, `FIXME`;
+- подозрительные пустые абзацы подряд (эвристика);
+- наличие подписей `Рисунок`/`Таблица` и ссылок в тексте (базовая проверка);
+- номера `[n]` в тексте (отчёт; для проверки соответствия списку нужен контекст документа).
+
+## Что проверять вручную
+
+- Поля, шрифт, интервал, отступы — в Word/LibreOffice.
+- Номера страниц на титуле/реферате/задании (номер не печатается, но страницы входят в нумерацию).
+- Точное число страниц (Word: статистика; LibreOffice: поля/экспорт).
+- Оглавление обновлено и номера совпадают.
+- Переносы/разрывы таблиц и рисунков.
+- Соответствие списка источников и ссылок `[n]`.
+- Требования кафедры/методички.
+
+## Рекомендованный процесс
+
+1. Сделать копию документа.
+2. Запустить `stp_check.py`.
+3. Исправить разметку/текст.
+4. При необходимости прогнать `stp_fix_typography.py --dry-run`, затем применить.
+5. Открыть в Word/LibreOffice, обновить поля/оглавление, проверить пагинацию.
+6. Экспортировать PDF и визуально проверить.

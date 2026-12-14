@@ -1,68 +1,106 @@
-# СТП 01–2024 writing rules (layout is handled by the script)
+# СТП 01-2024 — краткая справка
 
-## Page, font, spacing
-- A4, margins: left 30 mm, right 15 mm, top 20 mm, bottom 20 mm.
-- Times New Roman 14 pt, line spacing 1.0 (18 pt), first-line indent 1.25 cm, justified.
-- Page number bottom right, 10 mm from the bottom edge. Title page, abstract and assignment are counted but not numbered.
+Справка для оформления учебных работ БГУИР. Основа: СТП 01-2024 (пояснительная записка, графический материал).
 
-## Headings, numbering
-- Sections `1`, subsections `1.1`, пункты `1.1.1` (no trailing dot after number or heading). Пункты usually untitled: write `1.1.1 Текст пункта...` as a normal paragraph.
-- Section headings: left-aligned with the 1.25 cm indent, CAPS, bold. Subsection headings: left-aligned with the indent, sentence case, bold. No hyphenation, no underline; two sentences are separated by a dot.
-- Unnumbered headings (СОДЕРЖАНИЕ, РЕФЕРАТ, ВВЕДЕНИЕ, ЗАКЛЮЧЕНИЕ, СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ, ПРИЛОЖЕНИЯ) are centered without indent.
-- One blank line between a heading and the text.
-- Each section starts on a new page (recommended).
-- Contents: word СОДЕРЖАНИЕ in CAPS bold 14–16 pt, centered; entries indented 2 characters per level, dot leaders, page number on the right.
+## Структура пояснительной записки
 
-## Text
-- Impersonal style: «получаем», «определяем», «находим»; not «мы получили», «будем иметь». Requirements: «должен», «следует», «не допускается».
-- No general textbook/help/internet material copied into the work.
-- Lists: simple list → `– item;` with the last item ending in `.`; complex items (sentences) → `1 Текст.` with capital letter; items referenced later → `а)`, `б)`; nested → `1)`. The intro phrase must not end with a preposition («состоит из:» ✗ → «В состав входят:»).
-- Reference to a list item: «в пункте 1.7, б».
-- In text write in words: minus, >, <, =, №, %, sin... when no number follows. Numbers 1–9 without units in words, >9 in digits; decimals with comma (`0,25`).
-- Unit after the number with space: `600 Вт` (not «в 600 Вт»); range: `от 2 до 20 км`; limits: «должно быть не более 18 %». SI units only (ГОСТ 8.417).
-- Ordinals: `2-м`, `1-го`, `3-й`.
-- Subscripts from Russian abbreviations upright with dots: `K_{о.с}`, `U_{вх}`.
+1. Титульный лист
+2. Реферат (при необходимости)
+3. Задание (при необходимости)
+4. Содержание
+5. Перечень условных обозначений (при необходимости)
+6. Введение
+7. Основной текст (разделы)
+8. Заключение
+9. Список использованных источников
+10. Приложения
+11. Ведомость документов (для диплома)
 
-## Formulas
-- Separate line, centered, blank line around (script). Numbered within the section `(2.7)`; ≤10 formulas → through numbering `(7)` allowed; in appendices `(Б.2)`. Number on the last line when a formula is broken.
-- Before a formula introduced by a generalizing phrase use `:`; punctuation goes right after the formula (put `,`/`.` inside `$$ ... $$`).
-- `где` from a new line without indent and without colon; each symbol `– explanation, unit;`, last ends with `.`. Units are not written after a letter-only formula (put them in the lead-in: «момент инерции J, кг·м², определяем по формуле»); with numeric substitution the unit follows the result as quoted text: `$$ J = 0,5·0,334 = 0,167 " кг·м²" $$`.
-- Break a long formula on `=`, `+`, `−`, `×` (repeat sign on new line); never on division.
-- References: «в формуле (2.1)», «подставляя выражение (3.6) в уравнение (3.2)».
+Для курсовой/реферата/отчёта набор элементов уточняется заданием и методичкой.
 
-## Figures
-- Do not create the real illustration. The figure slot is a dummy PNG inserted by `![](name.png){w=15}` (the file is not read); the caption follows it. All illustrations are «Рисунок». Place after the paragraph with the first reference; reference every figure: «на рисунке 2.1», «(см. рисунок 2)», «в соответствии с рисунком 5.1».
-- Caption: `Рисунок 2.1 – Название` (section numbering) / `Рисунок 7` (through) / `Рисунок А.2` (appendix); centered, no final dot. Legend between picture and caption in one line: `1 – усилитель; 2 – датчик`.
-- Recommended sizes ≈ 92×150 or 150×240 mm; readable without rotation or rotated 90° clockwise. Schemes: no frames/stamps, only relevant elements. Monochrome by default.
-- Split figure: repeat `Рисунок 2.1, лист 2`.
+## Оформление страницы
 
-## Tables
-- `Таблица 1.2 – Заголовок` above, left-aligned at the table's left border, no dot; numbering like figures; appendix `Таблица Б.2`. Reference each table in text; explain conclusions from it.
-- Column/row headings capitalized, nominative singular, no abbreviations; subheadings lowercase. Units via comma: `Время, с`. No «№ п/п» column (number inside the first cell: `1 Динамическая ошибка`). No diagonal split cells. Same decimals per column; missing data → `–`, no empty cells.
-- Notes to a table: last row above the bottom line `Примечание – ...`.
-- Continuation on a new page: `Продолжение таблицы 1.2` above the next part, left-aligned, without the title; the head row is repeated. The script keeps short tables together; split long tables by hand.
-- Little data → text with dot leaders instead of a table.
+| Параметр | Значение |
+|---|---|
+| Формат | A4, одна сторона |
+| Поля (лево/право/верх/низ) | 30 / 15 / 20 / 20 мм |
+| Шрифт | Times New Roman 14 пт |
+| Интервал | 18 пт (точно) |
+| Абзацный отступ | 1,25 см |
+| Выравнивание | По ширине |
+| Нумерация | Правый нижний угол; титул/реферат/задание без номера, но в счёте |
 
-## Notes, footnotes
-- `Примечание – Текст.` from the paragraph indent; several → `Примечания` then `1 ...`, `2 ...`.
-- Footnote marks `1)` superscript; add real footnotes in LibreOffice (Insert → Footnote).
+## Заголовки
 
-## Appendices
-- Letters А, Б, В, Г, Д, Е, Ж, И, К, Л, М, Н, П, Р, С, Т, У, Ф, Х, Ц, Ш, Щ, Э, Ю, Я (no Ё З Й О Ч Ъ Ы Ь). Single appendix is still «А».
-- Ordered by first reference in the text; each referenced («в приложении А»). Included in page numbering and contents.
-- Each appendix starts on a new page: `ПРИЛОЖЕНИЕ А` centered, `(обязательное)` lowercase in parentheses, title centered with a capital letter.
+- `1 НАЗВАНИЕ РАЗДЕЛА` — прописные, полужирный, абзацный отступ, без точки.
+- `1.1 Название подраздела` — с первой прописной, полужирный, абзацный отступ.
+- `1.1.1 Название пункта` — по шаблону/требованию.
+- `ВВЕДЕНИЕ`, `ЗАКЛЮЧЕНИЕ`, `СОДЕРЖАНИЕ`, `СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ`, `ПРИЛОЖЕНИЕ` — по центру, без номера.
+- Переносы слов в заголовках запрещены.
+- После заголовка — пустая строка.
 
-## Список использованных источников (ГОСТ 7.1–2003)
-Numbered `[n]` in order of first citation in the text; every entry cited. Lecture materials go at the end without citations. No Wikipedia/help. Spaces around `: ; – /`; initials `М. О.`; «Минск» in full; publication type lowercase.
-```
-[1] Гук, М. Процессоры Pentium II / М. Гук. – СПб. : Питер Ком, 1999. – 288 с.
-[2] Кузелин, М. О. Современные семейства ПЛИС : справ. пособие / М. О. Кузелин, Д. А. Кнышев, В. Ю. Зотов. – М. : Горячая линия – Телеком, 2004. – 440 с.
-[3] Технические средства диагностирования : справочник / В. В. Клюев [и др.]. – М. : Машиностроение, 1989. – 672 с.
-[4] Берски, Д. Набор ЭСЛ-микросхем / Д. Берски // Электроника. – 1989. – № 12. – С. 21–25.
-[5] Аксенов, О. Ю. Методика формирования выборок / О. Ю. Аксенов // Нейроинформатика-2004 : сб. науч. тр. – М. : МИФИ, 2004. – С. 215–222.
-[6] Xilinx [Электронный ресурс]. – Режим доступа : http://www.plis.ru/.
-[7] Embedded Microcontrollers : Databook / Intel Corporation. – Santa Clara, 1994.
-```
+## Списки
 
-## Schemes/algorithms in figures
-Flowcharts per ГОСТ 19.701–90 (build them with [flowcharts.md](flowcharts.md)); electrical schemes per ГОСТ 2.701–2008 (Э1 structural, Э2 functional, Э3 principal); graphic document codes `ГУИР.421233.001Э1`.
+- Простое перечисление: тире/маркер, элементы со строчной (если продолжение фразы) или по смыслу, `;` в конце, последняя `.` 
+- Сложное перечисление: нумерация, каждый пункт с прописной, точка в конце.
+
+## Формулы
+
+- По центру, отдельной строкой.
+- Номер справа: `(1.1)`.
+- Пустая строка до и после.
+- После формулы: `где` (без отступа), затем расшифровка символов в порядке появления.
+
+Пример:
+
+`U = I * R`  `(2.1)`
+
+`где U – напряжение, В;`
+`    I – ток, А;`
+`    R – сопротивление, Ом.`
+
+## Таблицы
+
+- Подпись сверху слева: `Таблица 2.1 – Параметры датчика`.
+- Заголовки граф — с прописной буквы.
+- Пустые ячейки — `–`.
+- При переносе: `Продолжение таблицы 2.1`.
+
+## Рисунки
+
+- Подпись снизу по центру: `Рисунок 2.1 – Структурная схема`.
+- Точка в конце не ставится.
+- Рисунок после ссылки в тексте.
+
+## Ссылки и источники
+
+- Заимствование/цитата/цифра/формула из источника: `[n]`.
+- Прямая цитата: `[n, с. 12]`.
+- Простое упоминание: фамилия автора в тексте.
+- Список — по ГОСТ 7.1–2003 (или методичке кафедры).
+
+Примеры библиографии:
+
+- Книга: `1 Гук, М. Процессоры Pentium II, Pentium Pro и просто Pentium / М. Гук. – СПб. : Питер Ком, 1999. – 288 с.`
+- Статья: `7 Берски, Д. ... / Д. Берски // Электроника. – 1989. – № 12. – С. 21–25.`
+- Электронный ресурс: `9 Xilinx [Электронный ресурс]. – Режим доступа : https://... – Дата доступа : 01.05.2026.`
+
+## Приложения
+
+- Каждое с новой страницы.
+- `ПРИЛОЖЕНИЕ А` (по центру).
+- Строкой ниже: `(обязательное)` / `(рекомендуемое)` / `(справочное)` при необходимости.
+- Далее название приложения.
+
+## Типовые ошибки
+
+- Длинное тире `—` вместо `–`.
+- Прямые кавычки `"`.
+- Двойные пробелы.
+- Номер страницы на титуле.
+- Ссылка на рисунок/таблицу после самого объекта.
+- Пустые ячейки в таблицах.
+- Нет расшифровки после формулы.
+- Нет `[n]` у заимствованных данных/цитат.
+- Ссылки в тексте не совпадают со списком.
+- Оглавление не обновлено после правок.
