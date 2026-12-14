@@ -90,7 +90,7 @@ def setup_styles(doc, new_page_sections=True):
     for lvl in (2, 3):
         _pstyle(doc, f"Heading{lvl}", text={"fontname": FONT, "fontsize": "14pt", "fontweight": "bold"},
                 para={"textalign": "left", "textindent": "0cm", "marginleft": "0cm",
-                      "margintop": "0.5cm", "marginbottom": "0.5cm", "keepwithnext": "always"})
+                      "margintop": "0cm", "marginbottom": "0.5cm", "keepwithnext": "always"})
     _pstyle(doc, "StructHeading", "Heading1",
             para={"textalign": "center", "marginleft": "0cm", "margintop": "0cm",
                   "marginbottom": "0.5cm", "breakbefore": "page"},
@@ -560,6 +560,14 @@ def cmd_add(docp, md):
             if lvl == 1 and title.lower() in UNNUMBERED:
                 p = H(outlinelevel=1, stylename="StructHeading")
             else:
+                if lvl >= 2:
+                    prev = next((el for el in reversed(doc.text.childNodes)
+                                 if getattr(el, "tagName", None) in ("text:p", "text:h", "table:table")), None)
+                    prev_tag = getattr(prev, "tagName", None)
+                    prev_style = _style_of(prev) if prev is not None and prev_tag in ("text:p", "text:h") else ""
+                    if (prev is not None and prev_style not in HEADINGS and prev_style != "PageBreak"
+                            and not (prev_style == "Normal" and not extractText(prev).strip())):
+                        doc.text.addElement(P(stylename="Normal"))
                 p = H(outlinelevel=min(lvl, 3), stylename=f"Heading{min(lvl, 3)}")
             runs(p, title)
             doc.text.addElement(p)
