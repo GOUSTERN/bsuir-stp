@@ -23,6 +23,8 @@ from odf.table import Table, TableColumn, TableRow, TableCell, TableHeaderRows
 from odf.draw import Frame, Image
 from odf.teletype import extractText
 from odf.dc import Title, Creator
+from odf.element import Element
+from odf.namespaces import STYLENS
 
 FONT = "Times New Roman"
 TEXT_W_CM = 16.5
@@ -113,7 +115,7 @@ def setup_styles(doc, new_page_sections=True):
             text={"texttransform": "none"},
             para={"textalign": "center", "marginleft": "0cm", "margintop": "0cm",
                   "marginbottom": "0cm", "breakbefore": "page"},
-            masterpage="Standard")
+            masterpage="Appendix")
     _pstyle(doc, "Figure", para={"textalign": "center", "textindent": "0cm", "margintop": "0cm",
                                  "marginbottom": "0cm", "lineheight": "100%", "keepwithnext": "always"})
     _pstyle(doc, "FigureCaption", para={"textalign": "center", "textindent": "0cm",
@@ -129,8 +131,7 @@ def setup_styles(doc, new_page_sections=True):
     _pstyle(doc, "ListPara", para={"textalign": "justify", "textindent": "-0.6cm", "marginleft": "1.85cm"})
     _pstyle(doc, "Sublist", para={"textalign": "justify", "textindent": "-0.6cm", "marginleft": "3.1cm"})
     _pstyle(doc, "Code", text={"fontfamily": "DejaVu Sans Mono", "fontsize": "9pt"},
-            para={"textalign": "left", "textindent": "0cm", "lineheight": "100%"},
-            masterpage="Appendix")
+            para={"textalign": "left", "textindent": "0cm", "lineheight": "100%"})
     _pstyle(doc, "AppendixHeader", para={"textalign": "right", "textindent": "0cm", "marginbottom": "0cm"})
     _pstyle(doc, "AppendixEnd", para={"textalign": "right", "textindent": "0cm", "margintop": "0cm"})
     _pstyle(doc, "PageBreak", para={"breakbefore": "page"})
@@ -192,6 +193,9 @@ def setup_styles(doc, new_page_sections=True):
     hp.addText("Продолжение приложения А")
     header.addElement(hp)
     amp.addElement(header)
+    hf = Element(qname=(STYLENS, "header-first"))
+    hf.addElement(P(stylename="AppendixHeader"))
+    amp.childNodes.insert(1, hf)
     footer = Footer()
     fp = P(stylename="Footer")
     fp.addElement(PageNumber())
