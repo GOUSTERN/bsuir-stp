@@ -1,4 +1,4 @@
-"""BSUIR STP 01-2017 .odt builder (native ODF, no Word).
+"""BSUIR STP 01-2024 .odt builder (native ODF, no Word).
 
   init CONFIG.json OUT.odt   - styled document + title page (+ abstract, contents)
   add  DOC.odt CHUNK.md      - append markup chunk (see SKILL.md)
