@@ -126,8 +126,10 @@ def setup_styles(doc, new_page_sections=True):
             para={"textalign": "left", "textindent": "0cm", "lineheight": "100%"})
     _pstyle(doc, "Formula", para={"textindent": "0cm", "margintop": "0cm", "marginbottom": "0cm"},
             tabs=(("8.25cm", "center"), ("16.5cm", "right")))
-    _pstyle(doc, "Where", para={"textalign": "left", "textindent": "-1cm", "marginleft": "1cm"},
-            tabs=(("1cm", "left"),))
+    _pstyle(doc, "Where", para={"textalign": "justify", "textindent": "1.25cm",
+                                "lineheight": "100%", "margintop": "0cm", "marginbottom": "0cm"})
+    _pstyle(doc, "WhereCont", para={"textalign": "justify", "textindent": "0cm",
+                                    "lineheight": "100%", "margintop": "0cm", "marginbottom": "0cm"})
     _pstyle(doc, "ListPara", para={"textalign": "justify", "textindent": "-0.6cm", "marginleft": "1.85cm"})
     _pstyle(doc, "Sublist", para={"textalign": "justify", "textindent": "-0.6cm", "marginleft": "3.1cm"})
     _pstyle(doc, "Code", text={"fontfamily": "DejaVu Sans Mono", "fontsize": "9pt"},
@@ -612,14 +614,11 @@ def cmd_add(docp, md):
             doc.text.addElement(P(stylename="PageBreak"))
         elif s.startswith("где "):
             p = P(stylename="Where")
-            p.addText("где")
-            p.addElement(Tab())
-            formula_runs(p, s[4:])
+            formula_runs(p, s)
             doc.text.addElement(p)
             where = True
         elif where and s.startswith("  "):
-            p = P(stylename="Where")
-            p.addElement(Tab())
+            p = P(stylename="WhereCont")
             formula_runs(p, s.strip())
             doc.text.addElement(p)
         elif re.match(r"^Рисунок [\dА-Я]", s):
