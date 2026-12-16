@@ -28,7 +28,7 @@ from odf.namespaces import STYLENS
 
 FONT = "Times New Roman"
 TEXT_W_CM = 16.5
-HEADINGS = {"Heading1", "Heading2", "Heading3", "StructHeading", "AppendixHeading"}
+HEADINGS = {"Heading1", "Heading1NoBreak", "Heading2", "Heading3", "StructHeading", "AppendixHeading"}
 RE_IMG = re.compile(r"^!\[.*?\]\((.+?)\)(?:\{w=([\d.]+)\})?$")
 RE_FORM = re.compile(r"^\$\$(.+?)\$\$\s*(\(.+?\))?$")
 RE_BT_FORM = re.compile(r"^`(.+?)`\s*(\(.+?\))?$")
@@ -73,7 +73,7 @@ def _cstyle(doc, name, **props):
     return s
 
 
-def setup_styles(doc, new_page_sections=True):
+def setup_styles(doc, new_page_sections=True, toc_page_start=None):
     ds = DefaultStyle(family="paragraph")
     ds.addElement(TextProperties(fontname=FONT, fontsize="14pt", language="ru-RU", country="RU"))
     ds.addElement(ParagraphProperties(textalign="justify", textindent="1.25cm", lineheight="100%",
@@ -83,27 +83,34 @@ def setup_styles(doc, new_page_sections=True):
     _pstyle(doc, "Normal", text={"fontname": FONT, "fontsize": "14pt", "language": "ru-RU", "country": "RU"},
             para={"textalign": "justify", "textindent": "1.25cm", "lineheight": "100%",
                   "margintop": "0cm", "marginbottom": "0cm"})
+    # Заголовки выравниваются по первой строке обычного абзаца (отступ ровно 1.25 см).
+    # Отрицательный margin компенсирует внутренний сдвиг заголовков LibreOffice.
+    head_para = {"textalign": "left", "textindent": "1.25cm", "marginleft": "-0.88cm",
+                 "margintop": "0cm", "marginbottom": "0cm", "keepwithnext": "always"}
     _pstyle(doc, "Heading1", text={"fontname": FONT, "fontsize": "14pt", "fontweight": "bold",
                                    "texttransform": "uppercase"},
-            para={"textalign": "left", "textindent": "0cm", "marginleft": "0cm",
-                  "margintop": "0cm", "marginbottom": "0cm", "keepwithnext": "always",
-                  "breakbefore": "page" if new_page_sections else "auto"},
+            para=dict(head_para, **{"breakbefore": "page" if new_page_sections else "auto"}),
             masterpage="Standard")
+    _pstyle(doc, "Heading1NoBreak", text={"fontname": FONT, "fontsize": "14pt", "fontweight": "bold",
+                                          "texttransform": "uppercase"},
+            para=dict(head_para, **{"breakbefore": "auto"}))
     for lvl in (2, 3):
         _pstyle(doc, f"Heading{lvl}", text={"fontname": FONT, "fontsize": "14pt", "fontweight": "bold"},
-                para={"textalign": "left", "textindent": "0cm", "marginleft": "0cm",
-                      "margintop": "0cm", "marginbottom": "0cm", "keepwithnext": "always"})
+                para=dict(head_para))
     _pstyle(doc, "StructHeading", "Heading1",
-            para={"textalign": "center", "marginleft": "0cm", "margintop": "0cm",
+            para={"textalign": "center", "textindent": "0cm", "marginleft": "0cm", "margintop": "0cm",
                   "marginbottom": "0cm", "breakbefore": "page"},
             masterpage="Standard")
     _pstyle(doc, "PlainHeading", text={"fontname": FONT, "fontsize": "14pt", "fontweight": "bold",
                                        "texttransform": "uppercase"},
             para={"textalign": "center", "textindent": "0cm", "marginbottom": "0cm",
                   "keepwithnext": "always"})
+    toc_para = {"textalign": "center", "textindent": "0cm", "marginbottom": "0cm",
+                "keepwithnext": "always", "breakbefore": "page"}
+    if toc_page_start is not None:
+        toc_para["pagenumber"] = str(toc_page_start)
     _pstyle(doc, "TocHeading", "PlainHeading",
-            para={"textalign": "center", "textindent": "0cm", "marginbottom": "0cm",
-                  "keepwithnext": "always", "breakbefore": "page"},
+            para=toc_para,
             masterpage="Standard")
     _pstyle(doc, "NoNumberHeading", "PlainHeading",
             para={"textalign": "center", "textindent": "0cm", "marginbottom": "0cm",
@@ -113,7 +120,7 @@ def setup_styles(doc, new_page_sections=True):
             masterpage="NoNumber")
     _pstyle(doc, "AppendixHeading", "Heading1",
             text={"texttransform": "none"},
-            para={"textalign": "center", "marginleft": "0cm", "margintop": "0cm",
+            para={"textalign": "center", "textindent": "0cm", "marginleft": "0cm", "margintop": "0cm",
                   "marginbottom": "0cm", "breakbefore": "page"},
             masterpage="Appendix")
     _pstyle(doc, "Figure", para={"textalign": "center", "textindent": "0cm", "margintop": "0cm",
@@ -134,7 +141,7 @@ def setup_styles(doc, new_page_sections=True):
                                     "lineheight": "100%", "margintop": "0cm", "marginbottom": "0cm"})
     _pstyle(doc, "ListPara", para={"textalign": "justify", "textindent": "-0.6cm", "marginleft": "1.85cm"})
     _pstyle(doc, "Sublist", para={"textalign": "justify", "textindent": "-0.6cm", "marginleft": "3.1cm"})
-    _pstyle(doc, "Code", text={"fontfamily": "DejaVu Sans Mono", "fontsize": "9pt"},
+    _pstyle(doc, "Code", text={"fontfamily": "Courier New", "fontsize": "12pt"},
             para={"textalign": "left", "textindent": "0cm", "lineheight": "100%"})
     _pstyle(doc, "AppendixHeader", para={"textalign": "right", "textindent": "0cm", "marginbottom": "0cm"})
     _pstyle(doc, "AppendixEnd", para={"textalign": "right", "textindent": "0cm", "margintop": "0cm"})
@@ -338,7 +345,7 @@ def cmd_init(cfg_path, out):
     else:
         c["WORK"] = "к курсовой работе" if work == "work" else "к курсовому проекту"
     doc = OpenDocumentText()
-    setup_styles(doc, c.get("section_new_page", True))
+    setup_styles(doc, c.get("section_new_page", True), c.get("toc_page_start"))
     _title_page(doc, c, kind)
 
     if c.get("abstract"):
@@ -618,6 +625,12 @@ def cmd_add(docp, md):
         elif s.startswith("#= "):
             para(doc, s[3:], "PlainHeading")
             _blank_para(doc)
+        elif s.startswith("#^ "):
+            _ensure_blank(doc)
+            p = H(outlinelevel=1, stylename="Heading1NoBreak")
+            runs(p, s[3:])
+            doc.text.addElement(p)
+            _blank_para(doc)
         elif s.startswith("#"):
             lvl = len(s) - len(s.lstrip("#"))
             title = s[lvl:].strip()
@@ -654,6 +667,7 @@ def cmd_add(docp, md):
             doc.text.addElement(p)
         elif re.match(r"^Рисунок [\dА-Я]", s):
             para(doc, s, "FigureCaption")
+            _blank_para(doc)
         elif re.match(r"^Таблица [\dА-Я]", s):
             _ensure_blank(doc)
             para(doc, s, "TableCaption")
@@ -732,9 +746,9 @@ def lint(doc):
         sn = _style_of(el)
         if sn in ("AppendixHeading", "StructHeading"):
             in_app = sn == "AppendixHeading"
-        if sn not in ("Heading1", "Heading2", "Heading3") or in_app:
+        if sn not in ("Heading1", "Heading1NoBreak", "Heading2", "Heading3") or in_app:
             continue
-        lvl = int(sn[-1]) - 1
+        lvl = 0 if sn in ("Heading1", "Heading1NoBreak") else int(sn[-1]) - 1
         cnt[lvl] += 1
         cnt[lvl + 1:] = [0] * (2 - lvl)
         m = RE_HNUM.match(extractText(el))
