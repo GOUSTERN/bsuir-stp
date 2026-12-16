@@ -118,6 +118,8 @@ def setup_styles(doc, new_page_sections=True):
             masterpage="Appendix")
     _pstyle(doc, "Figure", para={"textalign": "center", "textindent": "0cm", "margintop": "0cm",
                                  "marginbottom": "0cm", "lineheight": "100%", "keepwithnext": "always"})
+    _pstyle(doc, "FigureGap", para={"textalign": "left", "textindent": "0cm", "margintop": "0cm",
+                                    "marginbottom": "0cm", "lineheight": "100%", "keepwithnext": "always"})
     _pstyle(doc, "FigureCaption", para={"textalign": "center", "textindent": "0cm",
                                         "marginbottom": "0cm"})
     _pstyle(doc, "TableCaption", para={"textalign": "left", "textindent": "0cm", "margintop": "0cm",
@@ -418,6 +420,7 @@ def add_figure(doc, path, width_cm):
     p = P(stylename="Figure")
     p.addElement(frame)
     doc.text.addElement(p)
+    doc.text.addElement(P(stylename="FigureGap"))
 
 
 # ---------------------------------------------------------------- tables
@@ -428,7 +431,35 @@ def add_table(doc, rows):
         return
     cells = [[x.strip() for x in r.strip().strip("|").split("|")] for r in rows]
     n = max(len(r) for r in cells)
-    width = TEXT_W_CM / n
+    lens = []
+    mins = []
+    for j in range(n):
+        longest = max((len(r[j]) for r in cells if j < len(r)), default=4)
+        word = max((max((len(w) for w in r[j].split()), default=1) for r in cells if j < len(r)), default=4)
+        lens.append(max(longest, 4))
+        mins.append(0.36 * word)
+    avail = TEXT_W_CM - 0.3 * n
+    if sum(mins) > avail:
+        mins = [m * avail / sum(mins) for m in mins]
+    tw = [0.0] * n
+    free = list(range(n))
+    left = avail
+    while free:
+        total = float(sum(lens[i] for i in free))
+        fixed = False
+        for i in free:
+            w = left * lens[i] / total
+            if w < mins[i]:
+                tw[i] = mins[i]
+                left -= mins[i]
+                free.remove(i)
+                fixed = True
+                break
+        if not fixed:
+            for i in free:
+                tw[i] = left * lens[i] / total
+            break
+    widths = [0.3 + x for x in tw]
     idx = len(doc.automaticstyles.childNodes)
     ts = Style(name=f"TableStyle{idx}", family="table")
     ts.addElement(TableProperties(width=f"{TEXT_W_CM}cm", align="left", maybreakbetweenrows="false"))
@@ -436,7 +467,7 @@ def add_table(doc, rows):
     t = Table(name=f"Table{idx}", stylename=f"TableStyle{idx}")
     for i in range(n):
         cs = Style(name=f"Col{idx}_{i}", family="table-column")
-        cs.addElement(TableColumnProperties(columnwidth=f"{width:.3f}cm"))
+        cs.addElement(TableColumnProperties(columnwidth=f"{widths[i]:.3f}cm"))
         doc.automaticstyles.addElement(cs)
         t.addElement(TableColumn(stylename=f"Col{idx}_{i}"))
     rs = Style(name=f"Row{idx}", family="table-row")
@@ -463,12 +494,12 @@ def add_table(doc, rows):
 
 
 def _table_cell_style(doc):
-    for st in doc.styles.getElementsByType(Style):
+    for st in doc.automaticstyles.getElementsByType(Style):
         if st.getAttribute("name") == "Cell":
             return
     s = Style(name="Cell", family="table-cell")
-    s.addElement(TableCellProperties(border="0.5pt solid #000000", padding="0.1cm"))
-    doc.styles.addElement(s)
+    s.addElement(TableCellProperties(border="0.5pt solid #000000", padding="0.15cm"))
+    doc.automaticstyles.addElement(s)
 
 
 # ---------------------------------------------------------------- add
@@ -623,7 +654,6 @@ def cmd_add(docp, md):
             doc.text.addElement(p)
         elif re.match(r"^Рисунок [\dА-Я]", s):
             para(doc, s, "FigureCaption")
-            _blank_para(doc)
         elif re.match(r"^Таблица [\dА-Я]", s):
             _ensure_blank(doc)
             para(doc, s, "TableCaption")
@@ -632,7 +662,7 @@ def cmd_add(docp, md):
             level = 1 if len(m2.group(1)) >= 2 else 0
             marker = m2.group(2)
             if marker in ("- ", "– "):
-                marker = "– "
+                marker = "–\u00A0"
             elif marker[0].isdigit() and marker.rstrip().endswith(")"):
                 marker = marker.rstrip()[:-1] + " "
             p = P(stylename="Sublist" if level else "ListPara")
@@ -640,7 +670,8 @@ def cmd_add(docp, md):
             runs(p, s[m2.end():])
             doc.text.addElement(p)
         else:
-            para(doc, s.strip())
+            body = re.sub(r"^(\[\d+\]) ", "\\1\u00a0", s.strip())
+            para(doc, body)
     save(doc, docp)
     print("ok")
 
